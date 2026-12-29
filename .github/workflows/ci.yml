@@ -1,0 +1,31 @@
+name: CI Pipeline - Sleep Stress Prediction
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 1. Récupérer le code
+      uses: actions/checkout@v4
+
+    - name: 2. Installer Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: 3. Installer les dépendances
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: 4. Vérifier que train.py s'exécute
+      run: python train.py
+
+    - name: 5. Vérifier que l'API s'importe sans erreur
+      run: python -c "import app; print('API importée avec succès ')"
