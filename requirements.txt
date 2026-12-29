@@ -1,6 +1,8 @@
-pandas
+pandas<3
 scikit-learn
 mlflow
 joblib
 fastapi
 uvicorn
+evidently
+gradio
