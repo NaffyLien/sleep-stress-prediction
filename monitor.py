@@ -36,4 +36,4 @@ report.run(reference_data=X_train_pred, current_data=X_test_pred)
 
 # 6. Sauvegarder le rapport en HTML
 report.save_html("evidently_report.html")
-print("Rapport de monitoring généré : evidently_report.html ✅")
+print("Rapport de monitoring généré : evidently_report.html ")
