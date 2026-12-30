@@ -14,6 +14,6 @@ def preparer_donnees(df: pd.DataFrame) -> pd.DataFrame:
     df = df.drop("Blood Pressure", axis=1)
 
     # Encodage des catégories
-    df = pd.get_dummies(df, columns=["Gender", "Occupation", "BMI Category"], drop_first=True)
+    df = pd.get_dummies(df, columns=["Gender", "Occupation", "BMI Category"])
 
     return df

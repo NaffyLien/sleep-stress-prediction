@@ -1,13 +1,16 @@
 import pandas as pd
 import joblib
 from sklearn.model_selection import train_test_split
-from evidently import Report
+from evidently import Report, Dataset, DataDefinition, Regression
 from evidently.presets import DataDriftPreset, RegressionPreset
 from prepare import preparer_donnees
 
 # 1. Charger les données et préparer
 pf = pd.read_csv("Sleep_health_and_lifestyle_dataset.csv")
 pf_prepared = preparer_donnees(pf)
+# Garder exactement les colonnes apprises par le modèle
+colonnes = joblib.load("features.pkl") + ["Stress Level"]
+pf_prepared = pf_prepared.reindex(columns=colonnes, fill_value=0)
 
 label = pf_prepared["Stress Level"]
 feats = pf_prepared.drop("Stress Level", axis=1)
@@ -32,8 +35,14 @@ X_test_pred["target"] = y_test.values
 # 5. Créer le rapport Evidently
 report = Report([DataDriftPreset(), RegressionPreset()])
 
-report.run(reference_data=X_train_pred, current_data=X_test_pred)
+definition = DataDefinition(
+    regression=[Regression(target="target", prediction="prediction")]
+)
+reference = Dataset.from_pandas(X_train_pred, data_definition=definition)
+current = Dataset.from_pandas(X_test_pred, data_definition=definition)
+
+resultat = report.run(current_data=current, reference_data=reference)
 
 # 6. Sauvegarder le rapport en HTML
-report.save_html("evidently_report.html")
+resultat.save_html("evidently_report.html")
 print("Rapport de monitoring généré : evidently_report.html ")
